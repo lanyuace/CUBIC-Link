@@ -1,0 +1,387 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CUBIC Link",
+    "version": "0.3.0"
+  },
+  "paths": {
+    "/cubic-link/v1/docs": {
+      "get": {
+        "operationId": "docs",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      }
+    },
+    "/cubic-link/v1/skill": {
+      "get": {
+        "operationId": "skill",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      }
+    },
+    "/cubic-link/v1/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        }
+      }
+    },
+    "/cubic-link/v1/screenshot": {
+      "get": {
+        "operationId": "screenshot",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "nonce",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{16}$"
+            }
+          }
+        ]
+      }
+    },
+    "/cubic-link/v1/deploy": {
+      "post": {
+        "operationId": "deploy",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,79}$"
+                  },
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{16}$"
+                  },
+                  "replace": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cubic-link/v1": {
+      "post": {
+        "operationId": "rpc",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "enum": [
+                          "apps",
+                          "logs",
+                          "result",
+                          "scan",
+                          "clear"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "op"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "enum": [
+                          "launch",
+                          "stop"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,79}$"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "enum": [
+                          "capture"
+                        ]
+                      },
+                      "nonce": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{16}$"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "nonce"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "enum": [
+                          "list"
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "path"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/fs/stat": {
+      "get": {
+        "operationId": "stat",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/system/fs/file": {
+      "get": {
+        "operationId": "file",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/system/fs/mkdir": {
+      "post": {
+        "operationId": "mkdir",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/system/fs/upload": {
+      "put": {
+        "operationId": "upload",
+        "responses": {
+          "200": {
+            "description": "Check error and ok fields for JSON responses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+name = CUBIC Link
+author = CUBIC Link
+version = 0.3.0
+kind = service
+category = tool
+catalog_scope = community
+entry = main.lua
+icon = main.png
+description = LAN file manager, app deployment and debugging companion
+allow_webui = true
+autostart_service = true
