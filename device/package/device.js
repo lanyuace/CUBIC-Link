@@ -83,8 +83,7 @@ async function installFiles(dest,data,report,debug=false){
  return '已安装 '+info.name+' · '+data.size+' 个文件'
 }
 
-const onDevice=document.querySelector('meta[name=token]').content==='__TOKEN__'
-if(onDevice)document.querySelector('.device small').textContent=location.hostname
+document.querySelector('.device small').textContent=location.hostname
 
 const crcTable=Uint32Array.from({length:256},(_,v)=>{
  for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0)
@@ -248,5 +247,5 @@ async function direct(op,q){
   if(Number(entry.size)!==data.length)throw Error('写入大小不符')
   return result
  }
- throw Error('请在电脑端使用此功能')
+ throw Error('不支持此操作')
 }

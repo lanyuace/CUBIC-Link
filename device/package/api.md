@@ -5,7 +5,7 @@
 ## 读取技能与状态
 
 GET /cubic-link/v1/skill 阅读技能摘要。GET /cubic-link/v1/openapi.json 获取接口定义。
-GET /api/system/fs/file?path=%2Fsd%2Fapps%2Fcubiclink%2Fcubic-app.zip 下载完整技能，在新目录安全解压，阅读 cubic-app/references/开发文档.md 和开发规范.md。压缩包中 MCP 部分仅适用于旧客户端。可直接复制 assets 下的模板，无需执行 Python。
+GET /api/system/fs/file?path=%2Fsd%2Fapps%2Fcubiclink%2Fcubic-app.zip 下载完整技能，在新目录安全解压，阅读 cubic-app/references/开发文档.md 和开发规范.md。可直接复制 assets 下的模板。
 
 向 /cubic-link/v1 POST UTF-8 JSON，正文最多 2048 字节。优先使用 application/octet-stream。检查 HTTP 状态和 JSON 的 error、ok 字段，旧接口失败也可能返回 200。
 - {"op":"apps"} 查看 items、running、kind 和 errorText。

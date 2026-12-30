@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const deviceHost=onDevice?location.hostname:document.querySelector('.device small').textContent
+const deviceHost=location.hostname
 const paths={
  copy:'M9 9h12v12H9zM5 15H3V3h12v2',
  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 8h.01',
@@ -65,10 +65,7 @@ function toast(message){
  timer=setTimeout(()=>$('#toast').hidden=true,5500)
 }
 async function api(op,args={}){
- if(onDevice)return direct(op,args)
- const res=await fetch('/api',{method:'POST',headers:{'X-Link':$('meta[name=token]').content,'Content-Type':'application/json'},body:JSON.stringify({op,...args})})
- if(!res.ok)throw Error((await res.json()).error)
- return ['read','capture','icon'].includes(op)?res.blob():res.json()
+ return direct(op,args)
 }
 function modal(title,nodes,submit,run){
  dialog.querySelector('h2').textContent=title;fields.replaceChildren(...nodes)
@@ -116,8 +113,8 @@ function pick(install){
   const label=el('label'),debug=el('input');debug.type='checkbox'
   label.append(debug,' 调试部署，启用前台截图和日志')
   const status=el('p','dim',file.name)
-  modal(install?'安装应用包':'上传文件',[el('p','dim',install?'仅安装可信 ZIP。填写应用 ID，已存在的应用不会被覆盖。':dir),name,...(install?(onDevice?[label,status]:[label]):[])],install?'安装':'上传',async()=>{
-   if(install&&onDevice){
+  modal(install?'安装应用包':'上传文件',[el('p','dim',install?'仅安装可信 ZIP。填写应用 ID，已存在的应用不会被覆盖。':dir),name,...(install?[label,status]:[])],install?'安装':'上传',async()=>{
+   if(install){
     name.disabled=$('#cancel').disabled=$('#close').disabled=true
     dialog.oncancel=e=>e.preventDefault()
     try{return await installZip(file,name.value.trim(),message=>status.textContent=message,debug.checked)}
@@ -128,10 +125,6 @@ function pick(install){
     }
    }
    const data=await encode(file)
-   if(install){
-    const result=await api('install',{id:name.value,data,debug:debug.checked})
-    return result.warning||'已安装到 '+result.path
-   }
    await api('write',{path:dir+'/'+fileName(name.value),data})
   })
  }
@@ -152,7 +145,7 @@ let mode=localStorage.getItem('cubic-view')||'grid',selected=null
 const types={folder:'文件夹',photo:'图片',code:'文本',video:'视频',audio:'音频',file:'文件',zip:'压缩包'}
 function kind(item){
  if(item.dir)return 'folder'
- for(const [key,ext] of Object.entries({photo:'png jpg jpeg gif webp bmp avif',video:'mp4 webm mov m4v ogv mkv avi',audio:'mp3 wav ogg m4a flac aac',code:'lua php ts jsx tsx sh txt json log md html css js info ini csv yaml yml xml py c h cpp conf',zip:'zip rar 7z tar gz'}))
+ for(const [key,ext] of Object.entries({photo:'png jpg jpeg gif webp bmp avif',video:'mp4 webm mov m4v ogv mkv avi',audio:'mp3 wav ogg m4a flac aac',code:'lua php ts jsx tsx sh txt json log md html css js info ini csv yaml yml xml c h cpp conf',zip:'zip rar 7z tar gz'}))
   if(ext.split(' ').includes(item.name.split('.').pop().toLowerCase()))return key
  return 'file'
 }
@@ -165,9 +158,7 @@ function mediaSource(path){
  return 'http://'+deviceHost+'/api/system/fs/file?path='+encodeURIComponent(path)
 }
 function getFile(item,path){
- if(onDevice||item.size>64*1024*1024){
-  const a=el('a');a.href=mediaSource(path);a.download=item.name;a.click()
- }else return api('read',{path}).then(blob=>download(blob,item.name))
+ const a=el('a');a.href=mediaSource(path);a.download=item.name;a.click()
 }
 function surface(cls){
  const win=el('dialog','surface '+cls)
@@ -802,7 +793,7 @@ function appCard(a){
   link.title='打开服务页面';link.append(icon('external'))
   link.href='http://'+deviceHost+a.route;link.target='_blank';link.rel='noopener'
   ops.append(link)
-  if(onDevice)fetch(a.route,{cache:'no-store'}).then(res=>{if(!res.ok)link.remove();return res.body?.cancel()}).catch(()=>link.remove())
+  fetch(a.route,{cache:'no-store'}).then(res=>{if(!res.ok)link.remove();return res.body?.cancel()}).catch(()=>link.remove())
  }
  card.append(foot)
  return card
@@ -999,7 +990,7 @@ function navigate(next,path='/sd'){
   actions.append(el('strong','','已安装'),box('search',icon('search'),search))
  }
  if(tab==='apps')actions.append(btn('重新扫描','refresh',async()=>{await api('scan');cachedIcons.clear();await load()}),btn('文件安装','plus',()=>pick(true),'primary'))
- if(tab==='apps'&&onDevice)actions.append(btn('GitHub 安装','terminal',githubDialog,'primary'))
+ if(tab==='apps')actions.append(btn('GitHub 安装','terminal',githubDialog,'primary'))
  return load()
 }
 document.querySelectorAll('[data-i]').forEach(n=>n.prepend(icon(n.dataset.i)))

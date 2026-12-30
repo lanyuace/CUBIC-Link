@@ -1,8 +1,5 @@
 /backup*/
 .codex/
-__pycache__/
-*.py[cod]
-.venv/
 .env
 .env.*
 *.log
